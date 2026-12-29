@@ -1,0 +1,442 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model StaffUser {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  displayName      String
+  passwordHash     String
+  role             String            @default("EDITOR") // OWNER_ADMIN | EDITOR | OPERATIONS
+  enabled          Boolean           @default(true)
+  twoFactorEnabled Boolean           @default(false)
+  lastSignInAt     DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  sessions         Session[]
+  assignedEnquiries Enquiry[]        @relation("AssignedEnquiries")
+  enquiryNotes     EnquiryNote[]
+  revisions        ContentRevision[]
+  auditEvents      AuditEvent[]
+  uploadedMedia    MediaAsset[]
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  userId      String
+  user        StaffUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified    Boolean   @default(true)
+  pendingCode String?
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model SiteSettings {
+  id                       String   @id @default("default")
+  companyName              String   @default("Ideal Concept Solutions")
+  descriptor               String   @default("AUDIO / SYSTEMS / EDUCATION")
+  address                  String   @default("8 Atunwa Street, off Unity Road, Ikeja, Lagos, Nigeria")
+  founderName              String   @default("David Joshua Owulo")
+  defaultSeoTitle          String   @default("Ideal Concept Solutions — Studio Thinking. Live Sound.")
+  defaultSeoDescription    String   @default("Professional audio engineering, live sound production, audiovisual integration, consultancy and practical education from Lagos, Nigeria.")
+  publicEmail              String   @default("idealconceptsolutions@gmail.com")
+  publicPhonePrimary       String   @default("+234 803 439 8177")
+  publicPhoneSecondary     String   @default("+234 818 875 2164")
+  whatsappUrl              String   @default("https://wa.me/2348034398177")
+  enquiryRecipients        String   @default("idealconceptsolutions@gmail.com")
+  instagramUrl             String   @default("https://instagram.com/idealconceptsolutions")
+  youtubeUrl               String   @default("")
+  facebookUrl              String   @default("")
+  additionalLinkUrl        String   @default("")
+  emailProvider            String   @default("Resend")
+  senderDomain             String   @default("idealconceptsolutions.com")
+  senderAddress            String   @default("no-reply@idealconceptsolutions.com")
+  approvedSalesHostsJson   String   @default("[\"selar.co\",\"selar.com\"]")
+  analyticsEnabled         Boolean  @default(true)
+  analyticsConsentRequired Boolean  @default(true)
+  updatedAt                DateTime @updatedAt
+}
+
+model SiteContentRecord {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  sectionKey     String
+  title          String
+  summary        String    @default("")
+  body           String    @default("")
+  seoTitle       String    @default("")
+  seoDescription String    @default("")
+  canonicalUrl   String    @default("")
+  status         String    @default("PUBLISHED") // DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED
+  version        Int       @default(1)
+  sourceNotes    String    @default("")
+  approvalNotes  String    @default("")
+  updatedByName  String    @default("David Joshua Owulo")
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Service {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  orderIndex         Int      @default(1)
+  kicker             String
+  title              String
+  headline           String
+  shortSummary       String
+  body               String
+  scopeTitle         String   @default("What the engagement can cover")
+  scopeItemsJson     String   @default("[]")
+  extraHeading       String   @default("")
+  extraBody          String   @default("")
+  closingHeading     String   @default("")
+  closingBody        String   @default("")
+  ctaLabel           String
+  secondaryCtaLabel  String   @default("")
+  secondaryCtaHref   String   @default("")
+  enquiryCategory    String
+  tagsJson           String   @default("[]")
+  relatedLinkLabel   String   @default("")
+  relatedLinkHref    String   @default("")
+  seoTitle           String   @default("")
+  seoDescription     String   @default("")
+  status             String   @default("PUBLISHED")
+  version            Int      @default(1)
+  sourceNotes        String   @default("")
+  approvalNotes      String   @default("")
+  updatedByName      String   @default("David Joshua Owulo")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, orderIndex])
+}
+
+model Project {
+  id                      String   @id @default(cuid())
+  slug                    String   @unique
+  title                   String
+  category                String // Recording | Mixing & Mastering | Live Sound | Broadcast | Installations
+  exactRole               String
+  artistOrOrg             String   @default("")
+  projectDate             String   @default("")
+  location                String   @default("")
+  summary                 String
+  assignment              String
+  contribution            String
+  projectNotes            String   @default("")
+  relatedServiceSlugsJson String   @default("[]")
+  imageCaption            String   @default("")
+  imageRightsStatus       String   @default("ILLUSTRATIVE") // APPROVED | ILLUSTRATIVE | PENDING
+  featuredMediaId         String?
+  status                  String   @default("PUBLISHED")
+  version                 Int      @default(1)
+  sourceNotes             String   @default("")
+  approvalNotes           String   @default("")
+  updatedByName           String   @default("David Joshua Owulo")
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@index([status, category])
+}
+
+model Product {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  title            String
+  subtitle         String
+  productType      String // Book | Journal | Toolkit | Video Training
+  author           String
+  edition          String    @default("")
+  tagline          String
+  summary          String
+  description      String
+  intendedReaders  String
+  contentsJson     String    @default("[]")
+  highlightsJson   String    @default("[]")
+  availability     String    @default("PREVIEW_ONLY") // DRAFT | COMING_SOON | PREVIEW_ONLY | AVAILABLE | ARCHIVED
+  salesProvider    String    @default("")
+  checkoutUrl      String    @default("")
+  priceMinor       Int?
+  currency         String    @default("")
+  priceVerifiedAt  DateTime?
+  productTerms     String    @default("")
+  sampleApproved   Boolean   @default(true)
+  samplePagesJson  String    @default("[]")
+  coverMediaId     String?
+  sampleMediaId    String?
+  rightsNotes      String    @default("")
+  status           String    @default("PUBLISHED")
+  version          Int       @default(1)
+  updatedByName    String    @default("David Joshua Owulo")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  outboundClicks   OutboundClick[]
+
+  @@index([availability, productType])
+}
+
+model TrainingProgramme {
+  id                   String   @id @default(cuid())
+  slug                 String   @unique
+  category             String   @default("PROFESSIONAL DEVELOPMENT")
+  title                String
+  tagline              String
+  summary              String
+  intendedParticipants String
+  prerequisites        String   @default("")
+  outcomesJson         String   @default("[]")
+  curriculumJson       String   @default("[]")
+  deliveryNotes        String   @default("")
+  enquiryCategory      String   @default("Training")
+  status               String   @default("PUBLISHED")
+  version              Int      @default(1)
+  sourceNotes          String   @default("")
+  updatedByName        String   @default("David Joshua Owulo")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  cohorts              Cohort[]
+}
+
+model Cohort {
+  id                      String            @id @default(cuid())
+  programmeId             String
+  programme               TrainingProgramme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  name                    String
+  startAt                 DateTime?
+  endAt                   DateTime?
+  timezone                String            @default("Africa/Lagos (WAT)")
+  deliveryFormat          String            @default("")
+  venueOrAccess           String            @default("")
+  feeMinor                Int?
+  currency                String            @default("")
+  registrationOpensAt     DateTime?
+  registrationClosesAt    DateTime?
+  externalRegistrationUrl String            @default("")
+  participationTerms      String            @default("")
+  status                  String            @default("PLANNED") // DRAFT | PLANNED | OPEN | CLOSED | COMPLETED | CANCELLED
+  version                 Int               @default(1)
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+
+  @@index([programmeId, status])
+}
+
+model Event {
+  id                   String    @id @default(cuid())
+  slug                 String    @unique
+  title                String
+  eventType            String    @default("Workshop")
+  summary              String
+  introduction         String
+  intendedParticipants String    @default("")
+  outcomesJson         String    @default("[]")
+  facilitators         String    @default("")
+  startAt              DateTime?
+  endAt                DateTime?
+  timezone             String    @default("Africa/Lagos (WAT)")
+  format               String    @default("")
+  venueOrAccess        String    @default("")
+  feeMinor             Int?
+  currency             String    @default("")
+  freeEntryLabel       String    @default("")
+  registrationUrl      String    @default("")
+  registrationTerms    String    @default("")
+  accessibilityContact String    @default("idealconceptsolutions@gmail.com")
+  status               String    @default("DRAFT") // DRAFT | PLANNED | OPEN | CLOSED | COMPLETED | CANCELLED
+  version              Int       @default(1)
+  updatedByName        String    @default("David Joshua Owulo")
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([status, startAt])
+}
+
+model Article {
+  id                     String    @id @default(cuid())
+  slug                   String    @unique
+  title                  String
+  category               String // Mixing | System Optimisation | Live Production | Worship Teams | Broadcast | Professional Development
+  excerpt                String
+  body                   String
+  author                 String    @default("David Joshua Owulo")
+  featuredMediaId        String?
+  figureCaptions         String    @default("")
+  relatedResourceSlugsJson String  @default("[]")
+  publishedAt            DateTime?
+  status                 String    @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED
+  version                Int       @default(1)
+  approvalNotes          String    @default("")
+  updatedByName          String    @default("David Joshua Owulo")
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([status, category])
+}
+
+model MediaAsset {
+  id           String     @id @default(cuid())
+  displayName  String
+  fileName     String
+  storageKey   String     @unique
+  mimeType     String
+  sizeBytes    Int
+  purpose      String     @default("WEBSITE_IMAGE") // WEBSITE_IMAGE | PUBLIC_SAMPLE | PUBLIC_COMPANY_PROFILE | RESTRICTED_SOURCE
+  visibility   String     @default("PUBLIC") // PUBLIC | RESTRICTED
+  altText      String     @default("")
+  caption      String     @default("")
+  rightsSource String     @default("")
+  rightsStatus String     @default("PENDING") // APPROVED | ILLUSTRATIVE | PENDING
+  uploadedById String?
+  uploadedBy   StaffUser? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([visibility, purpose])
+}
+
+model Enquiry {
+  id                String        @id @default(cuid())
+  dedupKey          String?       @unique
+  name              String
+  organisation      String        @default("")
+  email             String
+  phone             String        @default("")
+  category          String
+  collaborationType String        @default("")
+  location          String        @default("")
+  proposedTiming    String        @default("")
+  indicativeBudget  String        @default("")
+  message           String
+  sourceEntityType  String        @default("")
+  sourceEntityId    String        @default("")
+  status            String        @default("NEW") // NEW | ASSIGNED | IN_PROGRESS | AWAITING_CLIENT | CLOSED_WON | CLOSED_LOST | SPAM
+  assignedToId      String?
+  assignedTo        StaffUser?    @relation("AssignedEnquiries", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  notes             EnquiryNote[]
+
+  @@index([status, category, createdAt])
+}
+
+model EnquiryNote {
+  id        String    @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry   @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    StaffUser @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime  @default(now())
+
+  @@index([enquiryId])
+}
+
+model Subscriber {
+  id              String    @id @default(cuid())
+  name            String    @default("")
+  email           String
+  normalizedEmail String    @unique
+  status          String    @default("PENDING_CONFIRMATION") // PENDING_CONFIRMATION | ACTIVE | UNSUBSCRIBED | SUPPRESSED
+  source          String    @default("learning-list")
+  consentWording  String
+  consentVersion  String    @default("v1.0-2026-12")
+  requestedAt     DateTime  @default(now())
+  confirmedAt     DateTime?
+  unsubscribedAt  DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model Interest {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  sourceType   String // PRODUCT | PROGRAMME | EVENT
+  sourceSlug   String
+  sourceTitle  String
+  enquiryId    String?
+  subscriberId String?
+  createdAt    DateTime @default(now())
+
+  @@index([sourceType, sourceSlug])
+}
+
+model EmailJob {
+  id               String    @id @default(cuid())
+  template         String
+  recipientEmail   String
+  subject          String
+  payloadJson      String    @default("{}")
+  businessEventKey String    @unique
+  relatedEnquiryId String?
+  status           String    @default("PENDING") // PENDING | SENT | FAILED | RETRY_EXHAUSTED
+  attempts         Int       @default(0)
+  maxAttempts      Int       @default(3)
+  lastError        String    @default("")
+  lastAttemptAt    DateTime?
+  nextRetryAt      DateTime?
+  sentAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model ContentRevision {
+  id            String     @id @default(cuid())
+  entityType    String
+  entityId      String
+  version       Int
+  snapshotJson  String
+  changeSummary String     @default("")
+  authorId      String?
+  author        StaffUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName    String     @default("System")
+  createdAt     DateTime   @default(now())
+
+  @@index([entityType, entityId, version])
+}
+
+model AuditEvent {
+  id           String     @id @default(cuid())
+  actorId      String?
+  actor        StaffUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail   String     @default("anonymous")
+  action       String
+  targetType   String
+  targetId     String     @default("")
+  outcome      String     @default("SUCCESS") // SUCCESS | DENIED | FAILURE
+  metadataJson String     @default("{}")
+  createdAt    DateTime   @default(now())
+
+  @@index([createdAt, action])
+}
+
+model OutboundClick {
+  id              String   @id @default(cuid())
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productSlug     String
+  provider        String
+  destinationHost String
+  sourcePath      String   @default("")
+  createdAt       DateTime @default(now())
+
+  @@index([productSlug, createdAt])
+}

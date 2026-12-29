@@ -1,0 +1,29 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Environment & Local DB
+.env
+.env.local
+.env.*.local
+/prisma/dev.db
+/prisma/dev.db-journal
+/prisma/*.db
+/storage/uploads/
+
+# Logs & OS
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Large Reference Media & Static Mockups
+*.mov
+*.mp4
+/ICS_Dark_Console_All_50_Screens/

@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "TASA Orbiter";
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/tasaorbiter/v2/3XFtErw3860rsdSUVZx78hP2QtzZ.woff2")
+    format("woff2");
+}
+
+:root {
+  --bg-canvas: #06080b;
+  --bg-surface: #0d1118;
+  --bg-elevated: #141a24;
+  --bg-console: #0a0d12;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --grid-rule: rgba(255, 255, 255, 0.06);
+
+  --accent-cyan: #38e8ff;
+  --accent-cyan-soft: rgba(56, 232, 255, 0.16);
+  --accent-magenta: #ff3b9a;
+  --accent-violet: #8b5cf6;
+  --accent-amber: #f59e0b;
+
+  --ink-primary: #f3f5f8;
+  --ink-secondary: #9aa7ba;
+  --ink-muted: #6c7a8e;
+
+  --font-display: "TASA Orbiter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-x: clip;
+  line-height: 1.6;
+}
+
+::selection {
+  background-color: rgba(56, 232, 255, 0.25);
+  color: #ffffff;
+}
+
+/* Accessible focus outlines across the entire platform (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+/* Typography scale from ICS_Spacious_Console_Design_Update.md */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.display-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.85rem, 6.8vw, 7rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+}
+
+.display-section {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.15rem, 4.8vw, 5.1rem);
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+}
+
+.display-sub {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.6vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.prose-measure {
+  max-width: 60ch;
+}
+
+.mono-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* DAW Hardware Surface Styling */
+.daw-chassis {
+  background: linear-gradient(180deg, #10141d 0%, #090c11 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 64px -24px rgba(0, 0, 0, 0.85);
+}
+
+.daw-recessed {
+  background: linear-gradient(180deg, #07090d 0%, #0c1017 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.daw-knob-body {
+  background: radial-gradient(circle at 35% 30%, #2b3444 0%, #141923 55%, #090c11 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.14),
+    0 8px 20px rgba(0, 0, 0, 0.75);
+}
+
+.daw-cta-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background-color: #111620;
+  border: 1px solid rgba(56, 232, 255, 0.45);
+  color: var(--ink-primary);
+  padding: 0.95rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  overflow: hidden;
+}
+
+.daw-cta-primary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 14px 1px rgba(56, 232, 255, 0.65);
+}
+
+.daw-cta-primary:hover {
+  background-color: #17202e;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 28px -6px rgba(56, 232, 255, 0.35);
+}
+
+.daw-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ink-primary);
+  padding: 0.95rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.daw-cta-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Marquee animation (disabled in reduced motion / simple view) */
+@keyframes ics-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ics-marquee {
+  animation: ics-marquee 32s linear infinite;
+}
+
+.simple-view .animate-ics-marquee,
+.reduce-motion .animate-ics-marquee {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ics-marquee {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Container rhythm aligned with 4-bay grid */
+.ics-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(20px, 4vw, 64px);
+  padding-right: clamp(20px, 4vw, 64px);
+}
+
+.ics-section {
+  position: relative;
+  padding-top: clamp(72px, 9.5vw, 152px);
+  padding-bottom: clamp(72px, 9.5vw, 152px);
+  border-top: 1px solid var(--grid-rule);
+}
+
+/* Simple View strips hardware chrome while keeping pristine readability */
+.simple-view .daw-chassis {
+  box-shadow: none;
+  background: #0d1118;
+}
+
+.simple-view .daw-cta-primary::after {
+  box-shadow: none;
+}
